@@ -30,8 +30,8 @@ resource "null_resource" "d1_pulse_ui_prod_cache_id" {
     command = "${path.module}/scripts/get_d1_id.sh"
     environment = {
       d1_name               = "pulse-ui-prod-cache"
-      cloudflare_account_id = var.cloudflare_account_id
-      cloudflare_token      = var.cloudflare_token
+      cloudflare_account_id = nonsensitive(var.cloudflare_account_id)
+      cloudflare_token      = nonsensitive(var.cloudflare_token)
     }
   }
 }
