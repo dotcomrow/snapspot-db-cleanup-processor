@@ -20,7 +20,7 @@ resource "cloudflare_workers_kv_namespace" "settings" {
 
 resource "cloudflare_worker_cron_trigger" "script_trigger" {
   account_id  = var.cloudflare_account_id
-  script_name = cloudflare_worker_script.project_script.name
+  script_name = cloudflare_workers_script.project_script.name
   schedules = [
     "0 * * * *", # every minutes
   ]
