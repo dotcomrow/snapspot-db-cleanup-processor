@@ -13,14 +13,17 @@ resource "cloudflare_workers_route" "project_route" {
   script_name = cloudflare_workers_script.project_script.name
 }
 
-resource "cloudflare_d1_database" "cache" {
-  account_id = var.cloudflare_account_id
-  name       = "${var.project_name}_${var.environment}_cache"
-}
-
 resource "cloudflare_workers_kv_namespace" "settings" {
   account_id = var.cloudflare_account_id
   title      = "${var.project_name}-${var.environment}-settings"
+}
+
+resource "cloudflare_worker_cron_trigger" "script_trigger" {
+  account_id  = var.cloudflare_account_id
+  script_name = cloudflare_worker_script.project_script.name
+  schedules = [
+    "0 * * * *", # every minutes
+  ]
 }
 
 resource "cloudflare_workers_script" "project_script" {
@@ -56,10 +59,6 @@ resource "cloudflare_workers_script" "project_script" {
   }
 
   plain_text_binding {
-    name = "GCP_BIGQUERY_PROJECT_ID"
-    text = var.GCP_BIGQUERY_PROJECT_ID
-  }
-  plain_text_binding {
     name = "LOG_NAME"
     text = "${var.project_name}_${var.environment}_worker_log"
   }
@@ -74,23 +73,28 @@ resource "cloudflare_workers_script" "project_script" {
     text = var.GCP_LOGGING_CREDENTIALS
   }
 
-  secret_text_binding {
-    name = "GCP_BIGQUERY_CREDENTIALS"
-    text = var.GCP_BIGQUERY_CREDENTIALS
-  }
-
-  secret_text_binding {
-    name = "GCP_USERINFO_CREDENTIALS"
-    text = var.GCP_USERINFO_CREDENTIALS
-  }
-
-  secret_text_binding {
-    name = "GLOBAL_SHARED_SECRET"
-    text = var.GLOBAL_SHARED_SECRET
+  d1_database_binding {
+    name        = "pulse-ui-dev-cache"
+    database_id = data.local_file.load_d1_pulse_ui_dev_cache_id.content
   }
 
   d1_database_binding {
-    name        = "cache"
-    database_id = cloudflare_d1_database.cache.id
+    name        = "pulse-ui-prod-cache"
+    database_id = data.local_file.load_d1_pulse_ui_prod_cache_id.content
   }
+
+  d1_database_binding {
+    name        = "api-gateway_prod_cache"
+    database_id = data.local_file.load_api_gateway_prod_cache_id.content
+  }
+
+  d1_database_binding {
+    name        = "api-gateway_dev_cache"
+    database_id = data.local_file.load_api_gateway_dev_cache_id.content
+  }
+
+  depends_on = [data.local_file.load_api_gateway_dev_cache_id,
+    data.local_file.load_api_gateway_prod_cache_id,
+    data.local_file.load_d1_pulse_ui_dev_cache_id,
+  data.local_file.load_d1_pulse_ui_prod_cache_id]
 }

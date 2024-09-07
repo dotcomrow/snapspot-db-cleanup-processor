@@ -40,30 +40,6 @@ variable GCP_LOGGING_CREDENTIALS {
   nullable = false
 }
 
-variable GCP_BIGQUERY_PROJECT_ID {
-  description = "GCP bigquery project id"
-  type        = string
-  nullable = false
-}
-
-variable GCP_BIGQUERY_CREDENTIALS {
-  description = "GCP bigquery credentials"
-  type        = string
-  nullable = false
-}
-
-variable GCP_USERINFO_CREDENTIALS {
-  description = "GCP UserInfo credentials"
-  type = string
-  nullable = false
-}
-
-variable GLOBAL_SHARED_SECRET {
-  description = "Global shared secret"
-  type = string
-  nullable = false
-}
-
 variable ALLOWED_HOSTS {
   description = "Allowed hosts"
   type = string
