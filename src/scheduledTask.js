@@ -11,7 +11,19 @@ export async function scheduledTask(event, env, ctx) {
           namespace + "_" + table + "_CLEANUP_SQL"
         );
         try {
-          env[namespace].prepare(cleanup_sql).all();
+          var res = env[namespace].prepare(cleanup_sql).all();
+          await LogUtility.logEntry(await LogUtility.buildLogContext(), [
+            {
+              severity: "INFO",
+              jsonPayload: {
+                message: "Cleanup SQL executed successfully",
+                namespace: namespace,
+                table: table,
+                cleanup_sql: cleanup_sql,
+                result: res,
+              },
+            },
+          ]);
         } catch (e) {
           await LogUtility.logEntry(await LogUtility.buildLogContext(), [
             {
