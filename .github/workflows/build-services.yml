@@ -34,11 +34,6 @@ jobs:
             echo "environment=prod" >> $GITHUB_OUTPUT
           fi
 
-      - name: Delete release folder
-        if: ${{ steps.check_state.outputs.initial_deploy_state == 'disabled_manually' }}
-        run: |
-          rm -rf release
-
       - name: Checkout
         if: ${{ steps.check_state.outputs.initial_deploy_state == 'disabled_manually' }}
         uses: actions/checkout@v3
