@@ -1,0 +1,43 @@
+import { serializeError } from "serialize-error";
+import { default as LogUtility } from "./utils/LoggingUtility.js";
+
+export async function scheduledTask(event, env, ctx) {
+  var namespaces = await env.SETTINGS.get("NAMESPACES").split(",");
+  for (var namespace of namespaces) {
+    try {
+      var tables = await env.SETTINGS.get(namespace + "_TABLES").split(",");
+      for (var table of tables) {
+        var cleanup_sql = await env.SETTINGS.get(
+          namespace + "_" + table + "_CLEANUP_SQL"
+        );
+        try {
+          env[namespace].prepare(cleanup_sql).all();
+        } catch (e) {
+          await LogUtility.logEntry(await LogUtility.buildLogContext(), [
+            {
+              severity: "ERROR",
+              jsonPayload: {
+                message: "Exception occurred executing cleanup SQL",
+                namespace: namespace,
+                table: table,
+                cleanup_sql: cleanup_sql,
+                error: serializeError(e),
+              },
+            },
+          ]);
+        }
+      }
+    } catch (e) {
+      await LogUtility.logEntry(await LogUtility.buildLogContext(), [
+        {
+          severity: "ERROR",
+          jsonPayload: {
+            message: "Exception occurred processing namespace",
+            namespace: namespace,
+            error: serializeError(e),
+          },
+        },
+      ]);
+    }
+  }
+}
