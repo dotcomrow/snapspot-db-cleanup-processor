@@ -3,7 +3,6 @@ import { scheduledTask } from "./scheduledTask.js";
 import { default as LogUtility } from "./utils/LoggingUtility.js";
 
 export default {
-
   async scheduled(event, env, ctx) {
     self.location = new URL("https://www.google.com");
     try {
