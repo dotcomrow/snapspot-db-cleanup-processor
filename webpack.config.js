@@ -57,5 +57,8 @@ export default {
     new webpack.ProvidePlugin({
       process: "process/browser.js",
     }),
+    new webpack.DefinePlugin({
+      __VERSION__: JSON.stringify(require("./package.json").version)
+   })
   ],
 };
