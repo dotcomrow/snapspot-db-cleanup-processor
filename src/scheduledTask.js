@@ -2,7 +2,7 @@ import { serializeError } from "serialize-error";
 import { default as LogUtility } from "./utils/LoggingUtility.js";
 
 export async function scheduledTask(event, env, ctx) {
-  LogUtility.logEntry(await LogUtility.buildLogContext(), [
+  LogUtility.logEntry(await LogUtility.buildLogContext(env), [
     {
       severity: "INFO",
       jsonPayload: {
@@ -20,7 +20,7 @@ export async function scheduledTask(event, env, ctx) {
         );
         try {
           var res = env[namespace].prepare(cleanup_sql).all();
-          await LogUtility.logEntry(await LogUtility.buildLogContext(), [
+          await LogUtility.logEntry(await LogUtility.buildLogContext(env), [
             {
               severity: "INFO",
               jsonPayload: {
@@ -33,7 +33,7 @@ export async function scheduledTask(event, env, ctx) {
             },
           ]);
         } catch (e) {
-          await LogUtility.logEntry(await LogUtility.buildLogContext(), [
+          await LogUtility.logEntry(await LogUtility.buildLogContext(env), [
             {
               severity: "ERROR",
               jsonPayload: {
@@ -48,7 +48,7 @@ export async function scheduledTask(event, env, ctx) {
         }
       }
     } catch (e) {
-      await LogUtility.logEntry(await LogUtility.buildLogContext(), [
+      await LogUtility.logEntry(await LogUtility.buildLogContext(env), [
         {
           severity: "ERROR",
           jsonPayload: {

@@ -9,7 +9,7 @@ export default {
     try {
       ctx.waitUntil(scheduledTask(event, env, ctx));
     } catch (e) {
-      await LogUtility.logEntry(await LogUtility.buildLogContext(), [
+      await LogUtility.logEntry(await LogUtility.buildLogContext(env), [
         {
           severity: "ERROR",
           jsonPayload: {
