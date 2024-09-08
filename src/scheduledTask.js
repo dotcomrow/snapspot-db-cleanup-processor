@@ -10,10 +10,10 @@ export async function scheduledTask(event, env, ctx) {
       },
     },
   ]);
-  var namespaces = await env.SETTINGS.get("NAMESPACES").split(",");
+  var namespaces = new String(await env.SETTINGS.get("NAMESPACES")).split(",");
   for (var namespace of namespaces) {
     try {
-      var tables = await env.SETTINGS.get(namespace + "_TABLES").split(",");
+      var tables = new String(await env.SETTINGS.get(namespace + "_TABLES")).split(",");
       for (var table of tables) {
         var cleanup_sql = await env.SETTINGS.get(
           namespace + "_" + table + "_CLEANUP_SQL"
