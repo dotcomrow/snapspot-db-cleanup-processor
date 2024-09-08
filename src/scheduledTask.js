@@ -2,6 +2,14 @@ import { serializeError } from "serialize-error";
 import { default as LogUtility } from "./utils/LoggingUtility.js";
 
 export async function scheduledTask(event, env, ctx) {
+  LogUtility.logEntry(await LogUtility.buildLogContext(), [
+    {
+      severity: "INFO",
+      jsonPayload: {
+        message: "Scheduled task started",
+      },
+    },
+  ]);
   var namespaces = await env.SETTINGS.get("NAMESPACES").split(",");
   for (var namespace of namespaces) {
     try {
