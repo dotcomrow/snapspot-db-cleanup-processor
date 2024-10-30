@@ -8,6 +8,7 @@ export default {
     try {
       ctx.waitUntil(scheduledTask(event, env, ctx));
     } catch (e) {
+      console.log(e);
       await LogUtility.logEntry(await LogUtility.buildLogContext(env), [
         {
           severity: "ERROR",
