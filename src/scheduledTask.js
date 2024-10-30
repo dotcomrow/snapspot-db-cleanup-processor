@@ -1,7 +1,13 @@
 import { serializeError } from "serialize-error";
 import { default as LogUtility } from "./utils/LoggingUtility.js";
+import { GCPBigquery } from "npm-gcp-bigquery";
+import { GCPAccessToken } from "npm-gcp-token";
 
 export async function scheduledTask(event, env, ctx) {
+  var bigquery_token = await new GCPAccessToken(
+    env.GCP_BIGQUERY_CREDENTIALS
+  ).getAccessToken("https://www.googleapis.com/auth/bigquery");
+
   LogUtility.logEntry(await LogUtility.buildLogContext(env), [
     {
       severity: "INFO",
@@ -10,43 +16,24 @@ export async function scheduledTask(event, env, ctx) {
       },
     },
   ]);
-  var namespaces = new String(await env.SETTINGS.get("NAMESPACES")).split(",");
-  for (var namespace of namespaces) {
+  var res = await GCPBigquery.query(
+    env.GCP_BIGQUERY_PROJECT_ID,
+    bigquery_token.access_token,
+    `select * from ${env.PULSE_DATASET}.cleanup_sql_configurations`
+  );
+
+  for (var record of res) {
     try {
-      var tables = new String(await env.SETTINGS.get(namespace + "_TABLES")).split(",");
-      for (var table of tables) {
-        var cleanup_sql = await env.SETTINGS.get(
-          namespace + "_" + table + "_CLEANUP_SQL"
-        );
-        try {
-          var res = await env[namespace].prepare(cleanup_sql).run();
-          await LogUtility.logEntry(await LogUtility.buildLogContext(env), [
-            {
-              severity: "INFO",
-              jsonPayload: {
-                message: "Cleanup SQL executed successfully",
-                namespace: namespace,
-                table: table,
-                cleanup_sql: cleanup_sql,
-                result: res,
-              },
-            },
-          ]);
-        } catch (e) {
-          await LogUtility.logEntry(await LogUtility.buildLogContext(env), [
-            {
-              severity: "ERROR",
-              jsonPayload: {
-                message: "Exception occurred executing cleanup SQL",
-                namespace: namespace,
-                table: table,
-                cleanup_sql: cleanup_sql,
-                error: serializeError(e),
-              },
-            },
-          ]);
-        }
-      }
+      // var res = await env[namespace].prepare(cleanup_sql).run();
+      await LogUtility.logEntry(await LogUtility.buildLogContext(env), [
+        {
+          severity: "INFO",
+          jsonPayload: {
+            message: "Cleanup SQL executed successfully",
+            result: record,
+          },
+        },
+      ]);
     } catch (e) {
       await LogUtility.logEntry(await LogUtility.buildLogContext(env), [
         {

@@ -13,11 +13,6 @@ resource "cloudflare_workers_route" "project_route" {
   script_name = cloudflare_workers_script.project_script.name
 }
 
-resource "cloudflare_workers_kv_namespace" "settings" {
-  account_id = var.cloudflare_account_id
-  title      = "${var.project_name}-${var.environment}-settings"
-}
-
 resource "cloudflare_worker_cron_trigger" "script_trigger" {
   account_id  = var.cloudflare_account_id
   script_name = cloudflare_workers_script.project_script.name
@@ -26,17 +21,30 @@ resource "cloudflare_worker_cron_trigger" "script_trigger" {
   ]
 }
 
+resource "null_resource" "project_id" {
+  triggers = {
+    always_run = timestamp()
+  }
+
+  provisioner "local-exec" {
+    command = "${path.module}/scripts/get_project_id.sh"
+    environment = {
+       project = "pulsedb-${var.environment}"
+    }
+  }
+}
+
+data "local_file" "load_project_id" {
+    filename = "${path.module}/project_id"
+  depends_on = [ null_resource.project_id ]
+}
+
 resource "cloudflare_workers_script" "project_script" {
   account_id         = var.cloudflare_account_id
   name               = "${var.project_name}-${var.environment}"
   content            = file("${path.module}/dist/index.mjs")
   compatibility_date = "2023-08-28"
   module             = true
-
-  kv_namespace_binding {
-    name         = "SETTINGS"
-    namespace_id = cloudflare_workers_kv_namespace.settings.id
-  }
 
   plain_text_binding {
     name = "CORS_DOMAINS"
@@ -71,6 +79,16 @@ resource "cloudflare_workers_script" "project_script" {
   secret_text_binding {
     name = "GCP_LOGGING_CREDENTIALS"
     text = var.GCP_LOGGING_CREDENTIALS
+  }
+
+  plain_text_binding {
+    name = "PULSE_DATASET"
+    text = "pulsedb_dataset"
+  }
+
+  plain_text_binding {
+    name = "PULSE_DATABASE_PROJECT_ID"
+    text = data.local_file.load_project_id.content
   }
 
   d1_database_binding {
