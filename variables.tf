@@ -57,3 +57,9 @@ variable VERSION {
   type = string
   nullable = false
 }
+
+variable GCP_BIGQUERY_PROJECT_ID {
+  description = "GCP bigquery project id"
+  type        = string
+  nullable = false
+}
