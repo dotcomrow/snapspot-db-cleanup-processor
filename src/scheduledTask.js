@@ -21,10 +21,10 @@ export async function scheduledTask(event, env, ctx) {
     bigquery_token.access_token,
     `select * from ${env.PULSE_DATASET}.cleanup_sql_configurations`
   );
-
+  console.log(res);
   for (var record of res) {
     try {
-      // var res = await env[namespace].prepare(cleanup_sql).run();
+      var res = await env[namespace].prepare(cleanup_sql).run();
       await LogUtility.logEntry(await LogUtility.buildLogContext(env), [
         {
           severity: "INFO",
