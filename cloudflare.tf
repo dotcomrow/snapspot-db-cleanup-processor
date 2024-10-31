@@ -77,6 +77,11 @@ resource "cloudflare_workers_script" "project_script" {
   }
 
   secret_text_binding {
+    name = "GCP_BIGQUERY_CREDENTIALS"
+    text = var.GCP_BIGQUERY_CREDENTIALS
+  }
+
+  secret_text_binding {
     name = "GCP_LOGGING_CREDENTIALS"
     text = var.GCP_LOGGING_CREDENTIALS
   }
