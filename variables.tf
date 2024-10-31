@@ -63,3 +63,9 @@ variable GCP_BIGQUERY_PROJECT_ID {
   type        = string
   nullable = false
 }
+
+variable GCP_BIGQUERY_CREDENTIALS {
+  description = "GCP bigquery credentials"
+  type        = string
+  nullable = false
+}

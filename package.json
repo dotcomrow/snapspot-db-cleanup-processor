@@ -30,7 +30,7 @@
     "type": "module",
     "scripts": {
         "build": "webpack  --config webpack.config.js",
-        "start": "npx wrangler dev"
+        "start": "clear && npm install && npm run build && npx wrangler dev --test-scheduled"
     },
     "dependencies": {
         "@types/node": "^20.14.8"
