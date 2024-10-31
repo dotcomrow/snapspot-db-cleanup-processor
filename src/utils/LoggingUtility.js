@@ -4,8 +4,6 @@ import { GCPAccessToken } from "npm-gcp-token";
 
 export default {
   async buildLogContext(env) {
-    console.log(env);
-    console.log((await new GCPAccessToken(env.GCP_LOGGING_CREDENTIALS).getAccessToken("https://www.googleapis.com/auth/logging.write")).access_token);
     var context = {
       ENVIRONMENT: env.ENVIRONMENT,
       GCP_LOGGING_PROJECT_ID: env.GCP_LOGGING_PROJECT_ID,

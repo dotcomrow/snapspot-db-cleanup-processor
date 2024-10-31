@@ -17,20 +17,31 @@ export async function scheduledTask(event, env, ctx) {
     },
   ]);
   var res = await GCPBigquery.query(
-    env.GCP_BIGQUERY_PROJECT_ID,
+    env.PULSE_DATABASE_PROJECT_ID,
     bigquery_token.access_token,
     `select * from ${env.PULSE_DATASET}.cleanup_sql_configurations`
   );
-  console.log(res);
   for (var record of res) {
     try {
-      var res = await env[namespace].prepare(cleanup_sql).run();
+      var res = {};
+      if (record.type == "D1") {
+        res = await env[record.namespace].prepare(record.cleanup_sql).run();
+      }
+
+      if (record.type == "Bigquery") {
+        res = await GCPBigquery.query(
+          env.PULSE_DATABASE_PROJECT_ID,
+          bigquery_token.access_token,
+          record.cleanup_sql
+        );
+      }
       await LogUtility.logEntry(await LogUtility.buildLogContext(env), [
         {
           severity: "INFO",
           jsonPayload: {
             message: "Cleanup SQL executed successfully",
-            result: record,
+            record: record,
+            result: res,
           },
         },
       ]);
@@ -40,7 +51,6 @@ export async function scheduledTask(event, env, ctx) {
           severity: "ERROR",
           jsonPayload: {
             message: "Exception occurred processing namespace",
-            namespace: namespace,
             error: serializeError(e),
           },
         },
