@@ -52,6 +52,7 @@ export async function scheduledTask(event, env, ctx) {
           jsonPayload: {
             message: "Exception occurred processing namespace",
             error: serializeError(e),
+            record: record,
           },
         },
       ]);
