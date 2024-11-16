@@ -29,7 +29,7 @@ resource "null_resource" "project_id" {
   provisioner "local-exec" {
     command = "${path.module}/scripts/get_project_id.sh"
     environment = {
-       project = "pulsedb-${var.environment}"
+       project = "snapspotdb-${var.environment}"
     }
   }
 }
@@ -88,7 +88,7 @@ resource "cloudflare_workers_script" "project_script" {
 
   plain_text_binding {
     name = "PULSE_DATASET"
-    text = "pulsedb_dataset"
+    text = "snapspotdb_dataset"
   }
 
   plain_text_binding {
@@ -97,27 +97,17 @@ resource "cloudflare_workers_script" "project_script" {
   }
 
   d1_database_binding {
-    name        = "pulse-ui-dev-cache"
-    database_id = data.local_file.load_d1_pulse_ui_dev_cache_id.content
+    name        = "snapspot-dev-cache"
+    database_id = data.local_file.load_d1_snapspot_dev_cache_id.content
   }
 
   d1_database_binding {
-    name        = "pulse-ui-prod-cache"
-    database_id = data.local_file.load_d1_pulse_ui_prod_cache_id.content
-  }
-
-  d1_database_binding {
-    name        = "api-gateway_prod_cache"
-    database_id = data.local_file.load_api_gateway_prod_cache_id.content
-  }
-
-  d1_database_binding {
-    name        = "api-gateway_dev_cache"
-    database_id = data.local_file.load_api_gateway_dev_cache_id.content
+    name        = "snapspot-prod-cache"
+    database_id = data.local_file.load_d1_snapspot_prod_cache_id.content
   }
 
   depends_on = [data.local_file.load_api_gateway_dev_cache_id,
     data.local_file.load_api_gateway_prod_cache_id,
-    data.local_file.load_d1_pulse_ui_dev_cache_id,
-  data.local_file.load_d1_pulse_ui_prod_cache_id]
+    data.local_file.load_d1_snapspot_dev_cache_id,
+  data.local_file.load_d1_snapspot_prod_cache_id]
 }
