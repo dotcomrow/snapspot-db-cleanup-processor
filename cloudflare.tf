@@ -106,8 +106,8 @@ resource "cloudflare_workers_script" "project_script" {
     database_id = data.local_file.load_d1_snapspot_prod_cache_id.content
   }
 
-  depends_on = [data.local_file.load_api_gateway_dev_cache_id,
-    data.local_file.load_api_gateway_prod_cache_id,
+  depends_on = [
     data.local_file.load_d1_snapspot_dev_cache_id,
-  data.local_file.load_d1_snapspot_prod_cache_id]
+    data.local_file.load_d1_snapspot_prod_cache_id
+  ]
 }
